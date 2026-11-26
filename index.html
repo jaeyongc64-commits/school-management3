@@ -1,0 +1,244 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>스마트 학교 관리 시스템</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f1f5f9;color:#172033;
+ font-family:Arial,"Malgun Gothic",sans-serif
+}
+header{
+ background:#163b65;color:white;padding:25px 20px;
+ text-align:center
+}
+header h1{margin:0 0 8px;font-size:25px}
+header p{margin:0;color:#d5e6f8}
+main{max-width:950px;margin:25px auto;padding:0 15px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat,.panel{
+ background:white;padding:18px;border-radius:15px;
+ box-shadow:0 3px 12px #0000000b;margin-bottom:15px
+}
+.stat{text-align:center}
+.stat strong{display:block;font-size:27px;margin-top:8px}
+h2{font-size:19px;margin-top:0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}
+button{
+ border:0;border-radius:9px;padding:11px 15px;
+ background:#e2e8f0;color:#26364c;font-weight:bold;cursor:pointer
+}
+button.active,button.primary{background:#1763ad;color:white}
+input,select,textarea{
+ width:100%;padding:12px;border:1px solid #cbd5e1;
+ border-radius:8px;margin:7px 0 13px;font-size:15px
+}
+textarea{min-height:80px;resize:vertical}
+label{font-weight:bold;font-size:14px}
+.submit{width:100%;background:#1763ad;color:white}
+.item{
+ border:1px solid #e2e8f0;border-radius:10px;
+ padding:13px;margin-top:10px
+}
+.tag{font-size:12px;padding:5px 8px;border-radius:20px;background:#dbeafe;color:#174c86}
+.muted{color:#64748b;font-size:13px}
+.section{display:none}
+.section.show{display:block}
+footer{text-align:center;color:#64748b;padding:25px;font-size:13px}
+@media(max-width:600px){
+ .stats{grid-template-columns:1fr}
+ header h1{font-size:21px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <h1>🏫 스마트 학교 시설 관리 시스템</h1>
+ <p>학생과 학교를 연결하는 똑똑한 시설 관리</p>
+</header>
+
+<main>
+ <div class="stats">
+  <div class="stat">전체 신고<strong id="total">0</strong></div>
+  <div class="stat">처리 대기<strong id="waiting">0</strong></div>
+  <div class="stat">처리 완료<strong id="done">0</strong></div>
+ </div>
+
+ <div class="tabs">
+  <button class="active" onclick="show('home',this)">대시보드</button>
+  <button onclick="show('report',this)">고장 신고</button>
+  <button onclick="show('heat',this)">히터 관리</button>
+  <button onclick="show('wifi',this)">와이파이 관리</button>
+ </div>
+
+ <section id="home" class="section show">
+  <div class="panel">
+   <h2>📊 학교 시설 현황</h2>
+   <p>시설 문제를 신고하고 처리 상태를 확인하세요.</p>
+   <div id="list"></div>
+  </div>
+  <div class="panel">
+   <h2>💡 시스템 안내</h2>
+   <p>🌡️ 히터 온도 및 이상 상태 기록</p>
+   <p>🔧 시설 고장 신고 및 수리 현황 관리</p>
+   <p>📶 기숙사 와이파이 사각지대 신고</p>
+  </div>
+ </section>
+
+ <section id="report" class="section">
+  <div class="panel">
+   <h2>🔧 시설 고장 신고</h2>
+   <label>문제 종류</label>
+   <select id="type">
+    <option>히터 고장</option>
+    <option>시설물 파손</option>
+    <option>와이파이 문제</option>
+    <option>기타</option>
+   </select>
+   <label>발생 장소</label>
+   <input id="place" placeholder="예: 기숙사 2층">
+   <label>문제 내용</label>
+   <textarea id="desc" placeholder="어떤 문제가 발생했나요?"></textarea>
+   <button class="submit" onclick="report()">신고 등록하기</button>
+  </div>
+ </section>
+
+ <section id="heat" class="section">
+  <div class="panel">
+   <h2>🌡️ 히터 관리</h2>
+   <p class="muted">실제 센서가 아닌 학생이 입력하는 시범 기록입니다.</p>
+   <label>측정 온도 (℃)</label>
+   <input id="temp" type="number" placeholder="예: 18">
+   <label>히터 상태</label>
+   <select id="heater">
+    <option>정상 작동</option>
+    <option>작동 불량</option>
+    <option>작동하지 않음</option>
+   </select>
+   <button class="submit" onclick="saveHeat()">온도 기록하기</button>
+   <div id="heatResult"></div>
+  </div>
+ </section>
+
+ <section id="wifi" class="section">
+  <div class="panel">
+   <h2>📶 와이파이 사각지대 신고</h2>
+   <label>장소</label>
+   <input id="wifiPlace" placeholder="예: 기숙사 3층 복도">
+   <label>와이파이 상태</label>
+   <select id="signal">
+    <option>연결되지 않음</option>
+    <option>신호가 매우 약함</option>
+    <option>속도가 느림</option>
+    <option>정상 작동</option>
+   </select>
+   <button class="submit" onclick="saveWifi()">와이파이 상태 등록</button>
+   <div id="wifiResult"></div>
+  </div>
+ </section>
+</main>
+
+<footer>
+스마트 학교 시설 관리 프로젝트 | 2026
+</footer>
+
+<script>
+let reports=JSON.parse(localStorage.getItem("reports")||"[]");
+
+function save(){
+ localStorage.setItem("reports",JSON.stringify(reports));
+ render();
+}
+
+function show(id,btn){
+ document.querySelectorAll(".section").forEach(x=>x.classList.remove("show"));
+ document.getElementById(id).classList.add("show");
+ document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");
+}
+
+function report(){
+ let type=document.getElementById("type").value;
+ let place=document.getElementById("place").value.trim();
+ let desc=document.getElementById("desc").value.trim();
+
+ if(!place||!desc){alert("장소와 문제 내용을 입력하세요.");return;}
+
+ reports.unshift({
+  type,place,desc,status:"처리 대기",
+  date:new Date().toLocaleString("ko-KR")
+ });
+ save();
+ document.getElementById("place").value="";
+ document.getElementById("desc").value="";
+ alert("신고가 등록되었습니다.");
+}
+
+function saveHeat(){
+ let temp=document.getElementById("temp").value;
+ let status=document.getElementById("heater").value;
+ if(temp===""){alert("온도를 입력하세요.");return;}
+ document.getElementById("heatResult").innerHTML=
+ `<div class="item">측정 온도: <b>${Number(temp)}℃</b><br>
+ 상태: <b>${status}</b><br>
+ ${status!=="정상 작동"?"⚠️ 시설 담당자에게 점검을 요청하세요.":"✅ 정상 상태로 기록되었습니다."}</div>`;
+}
+
+function saveWifi(){
+ let place=document.getElementById("wifiPlace").value.trim();
+ let signal=document.getElementById("signal").value;
+ if(!place){alert("장소를 입력하세요.");return;}
+
+ reports.unshift({
+  type:"와이파이 문제",place,desc:signal,
+  status:"처리 대기",date:new Date().toLocaleString("ko-KR")
+ });
+ save();
+ document.getElementById("wifiResult").innerHTML=
+ `<div class="item">📍 ${escapeHTML(place)}<br>📶 ${escapeHTML(signal)}<br>신고가 등록되었습니다.</div>`;
+ document.getElementById("wifiPlace").value="";
+}
+
+function updateStatus(index){
+ if(reports[index].status==="처리 대기"){
+  reports[index].status="처리 완료";
+ }else{
+  reports[index].status="처리 대기";
+ }
+ save();
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function render(){
+ document.getElementById("total").textContent=reports.length;
+ document.getElementById("waiting").textContent=
+ reports.filter(x=>x.status==="처리 대기").length;
+ document.getElementById("done").textContent=
+ reports.filter(x=>x.status==="처리 완료").length;
+
+ document.getElementById("list").innerHTML=reports.length?
+ reports.map((r,i)=>`
+ <div class="item">
+ <span class="tag">${escapeHTML(r.status)}</span>
+ <h3>${escapeHTML(r.type)}</h3>
+ <p>📍 ${escapeHTML(r.place)}</p>
+ <p>${escapeHTML(r.desc)}</p>
+ <p class="muted">${escapeHTML(r.date)}</p>
+ <button onclick="updateStatus(${i})">상태 변경</button>
+ </div>`).join(""):"아직 등록된 신고가 없습니다.";
+}
+
+render();
+</script>
+</body>
+</html>
